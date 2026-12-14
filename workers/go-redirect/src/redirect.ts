@@ -8,6 +8,13 @@
 /** Python secrets.token_urlsafe(16), and the 16–128 range the backend accepts. */
 export const LINK_TOKEN = /^[A-Za-z0-9_-]{16,128}$/;
 
+/**
+ * Microsoft Safe Links has been cutting codes to 10 characters.
+ * 8–15 characters from the same URL-safe set are a truncated prefix.
+ * The backend matches that prefix. The visitor still goes to the home page.
+ */
+export const TRUNCATED_TOKEN = /^[A-Za-z0-9_-]{8,15}$/;
+
 export const HOME_URL = "https://practicalsupplychainplanning.com/";
 
 export const CLICK_TIMEOUT_MS = 2000;
@@ -21,9 +28,33 @@ export interface ClickDeps {
   timeoutMs?: number;
 }
 
-export async function handleFetch(request: Request, env: Env): Promise<Response> {
+/** The fetch handler passes its ExecutionContext. Only waitUntil is used. */
+export interface ClickContext {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
+interface ClickPayload {
+  token: string;
+  user_agent: string;
+  clicked_at: string;
+  ip?: string;
+  asn?: number;
+  asorg?: string;
+  truncated?: true;
+}
+
+type ClassifiedPath =
+  | { kind: "token"; token: string }
+  | { kind: "truncated"; token: string }
+  | { kind: "invalid" };
+
+export async function handleFetch(
+  request: Request,
+  env: Env,
+  ctx: ClickContext,
+): Promise<Response> {
   try {
-    return await handleRequest(request, env);
+    return await handleRequest(request, env, {}, ctx);
   } catch {
     logOutcome("fallback", "error");
     return redirectTo(HOME_URL);
@@ -34,15 +65,17 @@ export async function handleRequest(
   request: Request,
   env: Env,
   deps: ClickDeps = {},
+  ctx?: ClickContext,
 ): Promise<Response> {
   const url = new URL(request.url);
-  const token = tokenFromPath(url.pathname);
-  if (token === null) {
+  const classified = classifyPath(url.pathname);
+  if (classified.kind === "invalid") {
     logOutcome("fallback", pathIsTracking(url.pathname) ? "malformed" : "other_path");
     return redirectTo(HOME_URL);
   }
 
   // Link scanners send HEAD. Counting those would inflate click totals.
+  // Truncated codes take the same path: no backend call.
   if (request.method === "HEAD") {
     logOutcome("fallback", "head");
     return redirectTo(HOME_URL);
@@ -63,24 +96,17 @@ export async function handleRequest(
     return redirectTo(HOME_URL);
   }
 
-  const fetchImpl = deps.fetchImpl ?? fetch;
-  const timeoutMs = deps.timeoutMs ?? CLICK_TIMEOUT_MS;
+  if (classified.kind === "truncated") {
+    // Best effort. The 302 is returned before this POST finishes.
+    const pending = reportTruncated(request, env, classified.token, deps);
+    ctx?.waitUntil(pending);
+    logOutcome("fallback", "truncated");
+    return redirectTo(HOME_URL);
+  }
+
   let response: Response;
   try {
-    response = await fetchImpl(env.CLICK_API_URL, {
-      method: "POST",
-      redirect: "manual",
-      signal: AbortSignal.timeout(timeoutMs),
-      headers: {
-        "content-type": "application/json",
-        "x-click-secret": env.CLICK_SECRET,
-      },
-      body: JSON.stringify({
-        token,
-        user_agent: request.headers.get("user-agent") ?? "",
-        clicked_at: new Date().toISOString(),
-      }),
-    });
+    response = await postClick(env, clickPayload(request, classified.token, false), deps);
   } catch (error) {
     logOutcome("fallback", isTimeout(error) ? "timeout" : "network");
     return redirectTo(HOME_URL);
@@ -113,12 +139,83 @@ export async function handleRequest(
   return redirectTo(landing);
 }
 
-function tokenFromPath(pathname: string): string | null {
+function classifyPath(pathname: string): ClassifiedPath {
   const match = /^\/r\/([^/]+)$/.exec(pathname);
   if (!match) {
-    return null;
+    return { kind: "invalid" };
   }
-  return LINK_TOKEN.test(match[1]) ? match[1] : null;
+  const token = match[1];
+  if (LINK_TOKEN.test(token)) {
+    return { kind: "token", token };
+  }
+  if (TRUNCATED_TOKEN.test(token)) {
+    return { kind: "truncated", token };
+  }
+  return { kind: "invalid" };
+}
+
+function clickPayload(request: Request, token: string, truncated: boolean): ClickPayload {
+  const payload: ClickPayload = {
+    token,
+    user_agent: request.headers.get("user-agent") ?? "",
+    clicked_at: new Date().toISOString(),
+  };
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (ip) {
+    payload.ip = ip;
+  }
+  const cf = request.cf;
+  if (cf) {
+    const asn = cf.asn;
+    if (typeof asn === "number" && Number.isInteger(asn)) {
+      payload.asn = asn;
+    }
+    const asorg = cf.asOrganization;
+    if (typeof asorg === "string" && asorg.length > 0) {
+      payload.asorg = asorg;
+    }
+  }
+  if (truncated) {
+    payload.truncated = true;
+  }
+  return payload;
+}
+
+function postClick(env: Env, payload: ClickPayload, deps: ClickDeps): Promise<Response> {
+  const fetchImpl = deps.fetchImpl ?? fetch;
+  const timeoutMs = deps.timeoutMs ?? CLICK_TIMEOUT_MS;
+  return fetchImpl(env.CLICK_API_URL, {
+    method: "POST",
+    redirect: "manual",
+    signal: AbortSignal.timeout(timeoutMs),
+    headers: {
+      "content-type": "application/json",
+      "x-click-secret": env.CLICK_SECRET,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+function reportTruncated(
+  request: Request,
+  env: Env,
+  token: string,
+  deps: ClickDeps,
+): Promise<void> {
+  return postClick(env, clickPayload(request, token, true), deps)
+    .then(async (response) => {
+      if (response.status !== 200) {
+        logOutcome("fallback", "backend", response.status);
+      }
+      try {
+        await response.body?.cancel();
+      } catch {
+        // The visitor already has the redirect.
+      }
+    })
+    .catch((error: unknown) => {
+      logOutcome("fallback", isTimeout(error) ? "timeout" : "network");
+    });
 }
 
 function pathIsTracking(pathname: string): boolean {

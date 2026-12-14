@@ -30,7 +30,8 @@
       "custom_domain": true
     }
   ],
-  // Plain config. CLICK_SECRET is a Worker secret, never a var.
+  // CLICK_API_URL is plain text. CLICK_SECRET is an encrypted secret_text
+  // binding, set with `wrangler secret put`. Never add CLICK_SECRET as a var.
   "vars": {
     "CLICK_API_URL": "https://web-production-aa173b.up.railway.app/track/click"
   },
