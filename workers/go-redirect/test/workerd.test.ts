@@ -96,7 +96,7 @@ describe("workerd", () => {
     expect(posted.clicked_at).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
 
     const callsBeforeFallback = hits.length;
-    const fallback = await worker.fetch("https://go.getpracticalplanning.com/r/not-a-token", {
+    const fallback = await worker.fetch("https://go.getpracticalplanning.com/r/not.a.token", {
       redirect: "manual",
     });
     expect(fallback.status).toBe(302);
@@ -107,16 +107,52 @@ describe("workerd", () => {
     expect(hits).toHaveLength(callsBeforeFallback);
   }, 30_000);
 
-  it("does not call the backend for HEAD", async () => {
+  it("posts a 10 character code as truncated and still redirects home", async () => {
     const worker = server.getWorker("go-redirect");
     const callsBefore = hits.length;
-    const response = await worker.fetch(`https://go.getpracticalplanning.com/r/${TOKEN}`, {
-      method: "HEAD",
+    const token = "a".repeat(10);
+    const response = await worker.fetch(`https://go.getpracticalplanning.com/r/${token}`, {
       redirect: "manual",
+      headers: { "user-agent": USER_AGENT, "CF-Connecting-IP": "203.0.113.10" },
+      cf: { asn: 64500, asOrganization: "Example Org" },
     });
     expect(response.status).toBe(302);
     expect(response.headers.get("location")).toBe(HOME_URL);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
     expect(response.headers.get("content-type")).toBeNull();
-    expect(hits).toHaveLength(callsBefore);
+
+    const deadline = Date.now() + 2000;
+    while (hits.length < callsBefore + 1 && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    expect(hits).toHaveLength(callsBefore + 1);
+    const posted = JSON.parse(hits[callsBefore]?.body ?? "") as {
+      token: string;
+      user_agent: string;
+      truncated?: boolean;
+      asn?: number;
+      asorg?: string;
+    };
+    expect(posted.token).toBe(token);
+    expect(posted.user_agent).toBe(USER_AGENT);
+    expect(posted.truncated).toBe(true);
+    expect(posted.asn).toBe(64500);
+    expect(posted.asorg).toBe("Example Org");
+  }, 30_000);
+
+  it("does not call the backend for HEAD", async () => {
+    const worker = server.getWorker("go-redirect");
+    for (const token of [TOKEN, "a".repeat(10)]) {
+      const callsBefore = hits.length;
+      const response = await worker.fetch(`https://go.getpracticalplanning.com/r/${token}`, {
+        method: "HEAD",
+        redirect: "manual",
+      });
+      expect(response.status, token).toBe(302);
+      expect(response.headers.get("location"), token).toBe(HOME_URL);
+      expect(response.headers.get("content-type"), token).toBeNull();
+      expect(hits, token).toHaveLength(callsBefore);
+    }
   }, 30_000);
 });
