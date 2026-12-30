@@ -1,0 +1,166 @@
+---json
+{
+  "title": "Why Stock Runs Out Just as Sales Pick Up",
+  "seo_title": "Why Stock Runs Out Just as Sales Pick Up",
+  "summary": "When demand rises with a season or a trend, a reorder signal based on average past sales comes too late, because new supply is still a full lead time away. Looking at expected demand period by period shows when stock will come under pressure and when the order needs to be placed so supply arrives before the rise begins.",
+  "published_datetime": "2026-12-30 23:18:12.881842",
+  "featured_image": "IMG000014.webp",
+  "schema_image": "IMG000014.webp",
+  "author": "Daniel Hampton",
+  "reading_time": "6 minutes",
+  "keywords": "safety stock, reorder point, inventory planning",
+  "about": "Inventory Planning",
+  "in_language": "English",
+  "publisher": "Practical Supply Chain Planning"
+}
+---
+<p>A product sells slowly for months, so the reorder level looks fine. Then the busy season starts, stock disappears in a few weeks, and the replacement order is still months away.</p>
+<p>This isn't bad luck or poor discipline. It happens when the order is triggered by today's stock level, while the rise in demand is still ahead. When demand climbs with a season or a trend, the supply for that rise has to be ordered a full lead time before it starts, often while sales are still quiet.</p>
+<h2>Why average sales hide what's coming</h2>
+<p>A reorder level is usually set from past sales: enough stock to cover normal demand while the next order is on its way. The trouble is the word "normal".</p>
+<p>An average blends the quiet months and the busy months into one number. During the quiet months, stock falls slowly and never gets near the trigger. By the time it does, the busy season has already started, and the new order is still a full lead time away.</p>
+<p>The same thing happens with a trending product. If sales grow month after month, an average based on last year's sales is always behind, and the trigger fires later than it should.</p>
+<h2>Example: kayaks in Australia</h2>
+<p>Kayaks show seasonal demand clearly in Australia. Sales are quiet through winter, start to build in spring, and peak in December, when Christmas gift buying and the start of the summer holidays land in the same few weeks. Sales stay strong through January, then fall away as summer ends.</p>
+<p>The figures below are an example to show the pattern, not real sales data.</p>
+<table>
+<thead>
+<tr>
+<th>Month</th>
+<th style="text-align: right;">Example demand (units)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jul</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr>
+<td>Aug</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr>
+<td>Sep</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr>
+<td>Oct</td>
+<td style="text-align: right;">70</td>
+</tr>
+<tr>
+<td>Nov</td>
+<td style="text-align: right;">110</td>
+</tr>
+<tr>
+<td>Dec</td>
+<td style="text-align: right;">200</td>
+</tr>
+<tr>
+<td>Jan</td>
+<td style="text-align: right;">150</td>
+</tr>
+<tr>
+<td>Feb</td>
+<td style="text-align: right;">80</td>
+</tr>
+<tr>
+<td>Mar</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr>
+<td>Apr</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr>
+<td>May</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr>
+<td>Jun</td>
+<td style="text-align: right;">20</td>
+</tr>
+</tbody>
+</table>
+<p>Over the year this averages about 68 units a month. The supplier lead time is four months from placing the order to stock being ready to sell, and the business starts July with 400 kayaks on hand.</p>
+<h3>Waiting for stock to fall</h3>
+<p>A reorder level set to cover average sales over the four-month lead time comes out at about 270 units.</p>
+<p>Stock drifts down slowly through winter: 380 at the end of July, 360 in August, 320 in September. It only drops below 270 in October, when it reaches 250. The order goes in at the start of November and arrives around the start of March.</p>
+<p>Meanwhile, November takes stock down to 140, and it runs out in December. The business is short through Christmas, January and February, which are the three biggest months of the year. The order then arrives as sales are falling, leaving stock to carry through the next winter.</p>
+<p>The reorder level did exactly what it was set up to do. It just couldn't see the peak coming.</p>
+<h3>Looking ahead month by month</h3>
+<p>Now lay out the same demand period by period from July, with each month's closing stock carried into the next month as opening stock. In July it's already clear that stock will run out in December.</p>
+<p>Counting back four months from November, the order needs to be placed in July, so it arrives before Christmas gift buying starts. An order of 350 kayaks placed in July gives:</p>
+<table>
+<thead>
+<tr>
+<th>Month</th>
+<th style="text-align: right;">Opening stock</th>
+<th style="text-align: right;">Demand</th>
+<th style="text-align: right;">Arriving</th>
+<th style="text-align: right;">Closing stock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nov</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">350</td>
+<td style="text-align: right;">490</td>
+</tr>
+<tr>
+<td>Dec</td>
+<td style="text-align: right;">490</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">290</td>
+</tr>
+<tr>
+<td>Jan</td>
+<td style="text-align: right;">290</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">140</td>
+</tr>
+<tr>
+<td>Feb</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">60</td>
+</tr>
+<tr>
+<td>Mar</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table>
+<p>The business has stock through the whole peak and comes out of summer with very little left, rather than a shipment arriving in autumn.</p>
+<p>The key point is timing. The order had to be placed in July, while kayaks were selling at 20 a month. Nothing in July's sales signalled that more stock was needed. Only the forward view of demand did.</p>
+<h2>Why more safety stock isn't the answer</h2>
+<p>One response is to raise safety stock so the order is triggered earlier. Safety stock is the level that tells the plan when to bring in more supply, so raising it does bring orders forward, but it does so all year round. That means carrying extra stock through the quiet winter months to protect a peak that only lasts a few months.</p>
+<p>Looking ahead lets the business bring in extra supply for the peak only, and let stock run down when the season ends.</p>
+<h2>The forecast has to include the rise</h2>
+<p>Looking ahead only works if the forecast shows the rise. If next summer's demand is entered as a flat average, the plan will make the same mistake as the reorder level.</p>
+<p>The same goes for the other inputs. Supplier lead times need to be realistic, stock on hand needs to be accurate, and open purchase orders need to be in the period they are actually due. With those in place, the plan shows which month stock comes under pressure and which month the order must be placed.</p>
+<p>This way of planning is called time-phased planning, and it's the core of how MRP (Material Requirements Planning) works. For a closer look at how it differs from a reorder point, see <a href="https://practicalsupplychainplanning.com/blog/reorder-point-vs-time-phased-planning-two-different-planning-questions/">Reorder Point vs Time-Phased Planning: Two Different Planning Questions</a>.</p>
+<h2>Questions to ask about seasonal and trending items</h2>
+<ul>
+<li>Does an average hide a peak, or steady growth?</li>
+<li>How long does it take from placing an order to having stock ready to sell?</li>
+<li>How many months before the peak does the order need to go in?</li>
+<li>Does the forecast show the rise in the months it will actually happen?</li>
+<li>Is extra stock being carried all year to cover a short peak?</li>
+</ul>
+<h2>Key takeaways</h2>
+<ul>
+<li>When demand rises with a season or a trend, a reorder signal based on average past sales comes too late.</li>
+<li>Supply for a rise in demand has to be ordered a full lead time before the rise begins, often while sales are still quiet.</li>
+<li>In the kayak example, waiting for stock to fall left the business short from December to February. Looking ahead in July got the order in on time.</li>
+<li>Raising safety stock brings orders forward all year, not just before the peak.</li>
+<li>Looking ahead period by period only works if the forecast includes the rise.</li>
+</ul>
+<p>Practical Stock Planner projects stock period by period from stock on hand, open purchase orders and the forecast, and shows what to order and when, allowing for supplier lead times. You can find it at <a href="https://practicalsupplychainplanning.com/products/practical-stock-planner/">practicalsupplychainplanning.com</a>.</p>
